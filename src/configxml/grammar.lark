@@ -1,0 +1,34 @@
+start: statement*
+
+?statement: declaration | value
+declaration: name "<-" value
+
+?value: DECIMAL                      -> number
+      | STRING                       -> text
+      | dictionary
+      | "^{" expression "}"
+
+dictionary: "$[" [entry ("," entry)* ","?] "]"
+entry: name ":" value
+
+?expression: "+" operand operand    -> add
+           | "-" operand operand    -> subtract
+           | CHR operand             -> character
+           | name                    -> reference
+
+?operand: value
+        | INTEGER                    -> number
+        | name                       -> reference
+
+?name: NAME | CHR
+
+CHR.2: /chr(?![_a-zA-Z0-9])/
+NAME: /[a-zA-Z][_a-zA-Z0-9]*/
+DECIMAL: /\d+\.\d*(?![\w.])/
+INTEGER: /\d+(?![\w.])/
+STRING: /'[^'\r\n]*'/
+
+%import common.WS
+%ignore WS
+%ignore /#[^\r\n]*/
+%ignore /\(comment(?=\s|\))[^)]*\)/
