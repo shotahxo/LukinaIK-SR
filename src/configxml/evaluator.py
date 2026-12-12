@@ -3,12 +3,12 @@
 import re
 from decimal import Decimal, localcontext
 
-from lark import v_args
+from lark import v_args, visitors
 from lark.exceptions import VisitError
-from lark.visitors import Transformer_NonRecursive
 
 from .errors import ConfigError
 
+MIN_CODE_POINT = 0
 MAX_CODE_POINT = 0x10FFFF
 XML_INVALID = re.compile(
     r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]"
@@ -38,7 +38,7 @@ def calculate(left, right, operation, position):
 
 
 @v_args(inline=True)
-class Evaluator(Transformer_NonRecursive):
+class Evaluator(visitors.Transformer_NonRecursive):
     """Обойти дерево Lark и вычислить значения в порядке записи."""
 
     def __init__(self):
@@ -99,7 +99,7 @@ class Evaluator(Transformer_NonRecursive):
     def character(self, token, value):
         """Преобразовать целочисленный код Unicode в строку."""
         if (not isinstance(value, Decimal)
-                or not 0 <= value <= MAX_CODE_POINT
+                or not MIN_CODE_POINT <= value <= MAX_CODE_POINT
                 or value != value.to_integral_value()):
             raise ConfigError("chr ожидает целочисленный код Unicode",
                               token.line, token.column)

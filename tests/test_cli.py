@@ -16,7 +16,7 @@ RUN = Path(__file__).resolve().parents[1] / "run.sh"
 class CliTests(unittest.TestCase):
     """Вызвать run.sh и проверить оба потока вывода."""
 
-    def setUp(self):
+    def prepare_input(self):
         """Подготовить рабочий каталог с относительным путём к входу."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -34,6 +34,7 @@ class CliTests(unittest.TestCase):
 
     def test_relative_input_and_stdout(self):
         """Прочитать UTF-8 BOM и вывести только XML в кодировке UTF-8."""
+        self.prepare_input()
         self.source.write_text("'Привет <&>'", encoding="utf-8-sig")
         result = self.call_cli("--input", self.source.name,
                                encoding="ascii")
@@ -44,6 +45,7 @@ class CliTests(unittest.TestCase):
 
     def test_config_error(self):
         """Синтаксическая и семантическая ошибки оставляют stdout пустым."""
+        self.prepare_input()
         for source in ("$[value: @]", "^{unknown}"):
             with self.subTest(source=source):
                 self.source.write_text(source, encoding="utf-8")
@@ -56,6 +58,7 @@ class CliTests(unittest.TestCase):
 
     def test_input_errors(self):
         """Обработать отсутствующий файл и неправильную кодировку."""
+        self.prepare_input()
         missing = self.call_cli("-i", self.source.name)
         self.source.write_bytes(b"\xff")
         invalid = self.call_cli("-i", self.source.name)
@@ -67,6 +70,7 @@ class CliTests(unittest.TestCase):
 
     def test_input_is_required(self):
         """Без ключа -i программа возвращает код ошибки запуска."""
+        self.prepare_input()
         result = self.call_cli()
         self.assertEqual(result.returncode, EXIT_INPUT_ERROR)
         self.assertEqual(result.stdout, b"")
