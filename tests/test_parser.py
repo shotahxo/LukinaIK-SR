@@ -27,7 +27,8 @@ class ParserTests(unittest.TestCase):
         """Имена, целые операнды, вложенное вычитание и функция chr."""
         tree = parse("chr <- 65. ^{chr ^{+ chr ^{- 2 2.0}}}")
         rules = [node.data for node in tree.iter_subtrees()]
-        for name in ("declaration", "character", "add", "subtract", "reference"):
+        expected = ("declaration", "character", "add", "subtract", "reference")
+        for name in expected:
             with self.subTest(name=name):
                 self.assertIn(name, rules)
         self.assertEqual(parse("^{chr }").children[0].data, "reference")
